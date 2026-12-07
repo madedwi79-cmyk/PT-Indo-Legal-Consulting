@@ -1,5 +1,14 @@
 @charset "UTF-8";
 
+/* Account sync stays separate from editable page content. */
+.sync-status-panel { max-width: 1374px; margin: 22px 38px 0; }
+.sync-status-panel .notice { margin-bottom: 0; }
+.sync-state-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.sync-conflict-summary { display: grid; gap: 8px; margin: 12px 0; font-size: .875rem; overflow-wrap: anywhere; }
+.ai-instructions textarea { min-height: 230px; font: .875rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (max-width: 1000px) { .sync-status-panel { margin: 18px 25px 0; } }
+@media (max-width: 600px) { .sync-status-panel { margin: 14px 18px 0; } .sync-state-actions .btn { white-space: normal; } }
+
 :root {
   color-scheme: light;
   --ink: #172a29;

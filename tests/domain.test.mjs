@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { EMPLOYEES, STATUSES, PRIORITIES, STORAGE_KEY, createInitialState, validateState, makeTask, moveTask } from '../dist/domain.js';
+import { EMPLOYEES, STATUSES, PRIORITIES, STORAGE_KEY, createInitialState, validateState, makeTask, moveTask } from '../public/office/domain.js';
 
 assert.deepEqual(EMPLOYEES.map(item => item.id), ['alice', 'putri', 'maya', 'ayu', 'amara']);
 assert.equal(STATUSES.length, 5);
