@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123d36">
+  <meta name="description" content="Kantor AI PT Indo Legal Consulting. Ruang kerja Direktur, Alice, dan tim untuk mengelola tugas serta persetujuan.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Kantor AI | PT Indo Legal Consulting</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke ruang kerja</a>
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="#dashboard" aria-label="PT Indo Legal Consulting — Dashboard">
+      <span class="brand-mark">IL</span>
+      <span><span class="brand-title">INDO LEGAL</span><span class="brand-caption">CONSULTING</span></span>
+    </a>
+    <div class="sidebar-label">KANTOR AI</div>
+    <nav id="navigation"></nav>
+    <div class="sidebar-bottom">
+      <div class="workspace-note"><span class="mini-label">RUANG KERJA AWAL</span><p>Tertata, terpantau,<br>tetap dalam kendali Anda.</p></div>
+      <button class="nav-item" data-action="backup" type="button"><span class="nav-icon" id="backup-icon"></span>Cadangan data</button>
+      <div class="director"><span class="avatar avatar-md">MD</span><div><div class="director-name">Made Dwi</div><div class="director-role">Direktur Utama</div></div></div>
+    </div>
+  </aside>
+  <button class="nav-overlay" id="nav-overlay" aria-label="Tutup navigasi" hidden></button>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="inline-row"><button id="menu-toggle" class="btn-icon mobile-menu" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"></button><span class="breadcrumb">Ruang kerja <span>/</span> <strong id="breadcrumb-title">Dashboard Direktur</strong></span></div>
+      <div class="top-actions"><span class="pill">Versi awal</span><span class="avatar avatar-sm avatar-md" title="Made Dwi Krismiantara">MD</span></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="app-footer">PT Indo Legal Consulting <span>Data tersimpan di browser ini · AI belum terhubung</span></footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-shell" id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <noscript>Aplikasi ini membutuhkan JavaScript agar penugasan dan persetujuan dapat digunakan.</noscript>
+</body>
+</html>

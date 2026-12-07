@@ -1,0 +1,8 @@
+{
+  "name": "indo-legal-ai-office",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kantor AI PT Indo Legal Consulting — versi awal dengan data contoh",
+  "scripts": { "test": "node tests/domain.test.mjs" }
+}
