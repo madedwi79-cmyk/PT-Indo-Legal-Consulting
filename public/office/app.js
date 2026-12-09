@@ -414,7 +414,7 @@ function taskDetail(id) {
   const task = state.tasks.find(item => item.id === id);
   if (!task) return toast('Tugas tidak ditemukan.');
   const locked = ['review', 'done'].includes(task.status);
-  const workflowActions = `<div class="inline-row section-gap">${!locked ? `<button type="button" class="btn btn-secondary" data-action="ai-instructions" data-id="${esc(id)}">${icon('alice')}Siapkan instruksi AI</button>` : ''}${task.output ? `<button type="button" class="btn btn-secondary" data-action="export-result" data-id="${esc(id)}">${icon('download')}Unduh hasil .txt</button>` : ''}</div>`;
+  const workflowActions = `<div class="inline-row section-gap">${!locked ? `<button type="button" class="btn btn-primary" data-action="run-ai" data-id="${esc(id)}">${icon('alice')}Jalankan AI</button><button type="button" class="btn btn-secondary" data-action="ai-instructions" data-id="${esc(id)}">Siapkan instruksi ChatGPT</button>` : ''}${task.output ? `<button type="button" class="btn btn-secondary" data-action="export-result" data-id="${esc(id)}">${icon('download')}Unduh hasil .txt</button>` : ''}</div>`;
   const lastRevision = [...(task.history || [])].reverse().find(item => item.to === 'revision');
   const intro = `<div class="inline-row">${badge(task)} ${priorityBadge(task)} ${sample(task)}</div>${task.status === 'revision' && lastRevision ? `<div class="notice notice-warning section-gap"><strong class="notice-title">Catatan revisi</strong>${esc(lastRevision.note)}</div>` : ''}`;
   if (locked) {
@@ -422,6 +422,48 @@ function taskDetail(id) {
     showModal(task.title, `${intro}<div class="approval-meta section-gap">${avatar(task.assignee)}${esc(employee(task.assignee).name)} · ${esc(dateLabel(task.dueDate))}</div><p class="record-notes">${esc(task.description || 'Tidak ada instruksi tambahan.')}</p><h3 class="panel-title">Hasil pekerjaan</h3><div class="result-block">${esc(task.output)}</div><p class="field-hint">${task.status === 'review' ? 'Hasil dikunci selama peninjauan. Minta revisi untuk mengubah hasil.' : 'Hasil yang disetujui dikunci. Buka kembali untuk melakukan perubahan.'}</p>${workflowActions}${historyView(task)}`, actions);
   } else {
     showModal('Detail tugas', `${intro}${workflowActions}<form data-form="edit-task" data-id="${esc(id)}" class="section-gap">${taskFields(task)}<div class="field"><label for="task-output">Hasil pekerjaan</label><textarea id="task-output" name="output" rows="6" maxlength="50000" placeholder="Isi hasil atau draf pekerjaan untuk ditinjau Direktur.">${esc(task.output)}</textarea><p class="field-hint">Hasil dapat diisi manual atau dikirim melalui plugin Kantor AI di ChatGPT.</p></div><div class="dialog-footer"><button type="submit" name="intent" value="save" class="btn btn-secondary">Simpan perubahan</button>${task.status !== 'progress' ? '<button type="submit" name="intent" value="progress" class="btn btn-secondary">Mulai tugas</button>' : ''}<button type="submit" name="intent" value="review" class="btn btn-primary">Ajukan hasil</button></div></form>${historyView(task)}`);
+  }
+}
+
+async function runAiTask(id, button) {
+  const task = state.tasks.find(item => item.id === id);
+  if (!task || ['review', 'done'].includes(task.status)) return toast('Tugas tidak tersedia untuk dikerjakan AI.');
+  if (hasUnsavedDraft() || localPending() || sync.phase !== 'synced') {
+    return toast('Simpan perubahan dan selesaikan sinkronisasi sebelum menjalankan AI.');
+  }
+  if (!task.description?.trim()) return toast('Isi instruksi tugas terlebih dahulu.');
+  if (button.disabled) return;
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = 'AI sedang menyusun draf...';
+  try {
+    const response = await fetch('/api/ai/run', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        employee: task.assignee,
+        instruction: `Judul tugas: ${task.title}\nInstruksi: ${task.description}\nPrioritas: ${priorityLabel(task.priority)}\n${task.isSample ? 'Ini tugas CONTOH FIKTIF, bukan fakta perusahaan.' : ''}`
+      })
+    });
+    const payload = await response.json();
+    if (!response.ok || payload.status !== 'draft_for_review' || typeof payload.text !== 'string') {
+      throw new Error(payload.error || 'Model belum menghasilkan draf.');
+    }
+    const current = state.tasks.find(item => item.id === id);
+    if (!current || ['review', 'done'].includes(current.status)) throw new Error('Status tugas berubah. Draf belum diterapkan.');
+    if (!modal.open || !$('#task-output') || $('#modal form[data-id]')?.dataset.id !== id) {
+      throw new Error('Dialog tugas telah ditutup. Buka lagi dan jalankan ulang jika diperlukan.');
+    }
+    $('#task-output').value = payload.text.slice(0, 50000);
+    const form = $('#task-output').closest('form');
+    if (form) dirtyForms.add(form);
+    toast('Draf AI telah dimasukkan. Tinjau, lalu klik Ajukan hasil untuk persetujuan Direktur.');
+  } catch (error) {
+    toast(`Mesin AI belum berhasil: ${error.message}`);
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
   }
 }
 
@@ -511,6 +553,7 @@ document.addEventListener('click', event => {
   if (action === 'task') taskDetail(id);
   if (action === 'approve') decision(id, false);
   if (action === 'revise') decision(id, true);
+  if (action === 'run-ai') void runAiTask(id, button);
   if (action === 'ai-instructions') aiInstructions(id);
   if (action === 'copy-ai') void copyAiInstructions();
   if (action === 'export-result') exportResult(id);
